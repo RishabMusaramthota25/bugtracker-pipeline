@@ -53,7 +53,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/bugs", status_code=200)
+@app.post("/bugs", status_code=201)
 def create_bug(bug: Bug):
     _, bug_id = query("INSERT INTO bugs (title) VALUES (%s)", (bug.title,))
     return {"id": bug_id, "title": bug.title}
