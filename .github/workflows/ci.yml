@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt pytest requests ruff pip-audit
+      - run: ruff check .
+      - run: pip-audit -r requirements.txt
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - run: curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+      - run: python -m pytest tests -v
+      - if: failure()
+        run: docker compose logs
